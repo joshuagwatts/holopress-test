@@ -2,7 +2,7 @@
 let modPromise = null;
 function loadMod() {
   if (!modPromise) {
-    modPromise = fetch('holopress.wasm?v=4')
+    modPromise = fetch('holopress.wasm?v=5')
       .then(r => { if (!r.ok) throw new Error('wasm fetch ' + r.status); return r.arrayBuffer(); })
       .then(b => WebAssembly.compile(b));
   }
