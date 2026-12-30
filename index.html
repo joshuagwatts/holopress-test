@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HoloPress — single-image test</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#000;color:#f2f2f2;font-family:system-ui,-apple-system,sans-serif;padding:20px 16px 48px;max-width:640px;margin:0 auto}
+  .irid{background:linear-gradient(90deg,#14e0c8,#3b82f6,#a855f7,#22c55e,#eab308,#14e0c8);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:slide 8s linear infinite}
+  @keyframes slide{to{background-position:200% 0}}
+  h1{font-size:28px;line-height:1.2;font-weight:800}
+  .sub{color:#aaa;margin:8px 0 20px;font-size:14px;line-height:1.5}
+  .drop{border:2px dashed #333;border-radius:16px;padding:28px 16px;text-align:center;cursor:pointer;transition:border-color .2s}
+  .drop.over{border-color:#14e0c8}
+  .drop b{font-size:17px}
+  .drop span{display:block;color:#888;font-size:13px;margin-top:6px}
+  .row{display:flex;gap:10px;margin:14px 0;flex-wrap:wrap;align-items:center}
+  button{background:#111;color:#f2f2f2;border:1px solid #333;border-radius:999px;padding:10px 18px;font-size:14px;cursor:pointer}
+  button:active{transform:scale(.97)}
+  button.primary{border:none;background:linear-gradient(90deg,#0d9488,#2563eb,#9333ea);font-weight:700}
+  button:disabled{opacity:.4}
+  .seg{display:flex;border:1px solid #333;border-radius:999px;overflow:hidden}
+  .seg button{border:none;border-radius:0;background:transparent}
+  .seg button.on{background:linear-gradient(90deg,#0d9488,#9333ea);font-weight:700}
+  #preview{max-width:100%;border-radius:12px;margin:14px 0;display:none;border:1px solid #222}
+  .meta{color:#aaa;font-size:13px;margin:6px 0 14px;line-height:1.6}
+  .bar-row{margin:12px 0}
+  .bar-head{display:flex;justify-content:space-between;font-size:14px;margin-bottom:5px;gap:8px}
+  .bar-head .sz{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .bar-track{height:14px;background:#161616;border-radius:7px;overflow:hidden}
+  .bar{height:100%;border-radius:7px;min-width:3px;transition:width .5s}
+  .b-orig{background:#555}.b-raw{background:#333}
+  .b-png{background:linear-gradient(90deg,#2563eb,#3b82f6)}
+  .b-webp{background:linear-gradient(90deg,#16a34a,#22c55e)}
+  .b-hp{background:linear-gradient(90deg,#14e0c8,#3b82f6,#a855f7,#eab308)}
+  .note{color:#888;font-size:12.5px;line-height:1.6;margin-top:22px;border-top:1px solid #222;padding-top:14px}
+  .note b{color:#bbb}
+  #status{font-size:14px;margin:14px 0;min-height:20px}
+  .pass{color:#22c55e;font-weight:700}.fail{color:#ef4444;font-weight:700}
+  .warn{color:#eab308}
+</style>
+</head>
+<body>
+<h1>HoloPress<br><span class="irid">Lossless media compression, pushing towards the limit.</span></h1>
+<p class="sub">Single-image test. Drop one image — everything runs in your browser, nothing uploads. By Joshua Garrett Watts / Holowatts.</p>
+
+<label class="drop" id="drop">
+  <b>Tap to pick an image</b>
+  <span>or drop one here · PNG / JPG / WebP / anything your browser opens</span>
+  <input type="file" id="file" accept="image/*" hidden>
+</label>
+
+<div class="row">
+  <button id="sample">Use a sample image</button>
+  <div class="seg" role="group" aria-label="HoloPress mode">
+    <button id="modeFast" class="on">Fast</button>
+    <button id="modeFull">Full</button>
+  </div>
+  <button id="cancel" disabled>Cancel</button>
+</div>
+
+<img id="preview" alt="preview">
+<div class="meta" id="meta"></div>
+<div id="status"></div>
+<div id="results"></div>
+<div class="row"><button id="dl" class="primary" disabled>Download .hp file</button></div>
+
+<div class="note">
+  <b>What actually runs here:</b> the real HoloPress image codec (holopress6.c) compiled to WebAssembly, encoding the exact RGBA pixels your browser decoded. After encoding, the page decodes the .hp back and hash-checks it against those pixels.<br><br>
+  <b>Honest limits:</b> test-page cap is 1024px on the long edge — bigger images are downscaled for the test and labeled, so compare PNG/WebP/HoloPress against each other, not against your full-size original. Canvas decode already alters RGB hiding under full transparency, so exactness here means exact vs the browser-decoded pixels. Browser build uses zstd level 13 instead of native 19 to fit phone memory; the .hp format is identical and decodes anywhere. Fast mode is the codec's HP_FAST path; Full tries harder and can take a while. WebP is your browser's canvas encoder at quality 1.0 (lossless in Chrome; not guaranteed everywhere).
+</div>
+
+<script src="app.js?v=1"></script>
+</body>
+</html>
