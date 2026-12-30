@@ -151,12 +151,13 @@
 
 <a class="skip" href="#tester">Skip to the tester</a>
 <header class="hero">
-  <img class="heroimg" src="hero-960.jpg?v=7" srcset="hero-960.jpg?v=7 960w, hero-1920.jpg?v=7 1920w" sizes="100vw" alt="" fetchpriority="high">
-  <img class="logo" src="logo.png?v=7" srcset="logo-148.png?v=7 148w, logo.png?v=7 296w" sizes="74px" width="74" height="86" alt="Holowatts twin-bolt logo">
+  <img class="heroimg" src="hero-960.jpg?v=8" srcset="hero-960.jpg?v=8 960w, hero-1920.jpg?v=8 1920w" sizes="100vw" alt="" fetchpriority="high">
+  <img class="logo" src="logo.png?v=8" srcset="logo-148.png?v=8 148w, logo.png?v=8 296w" sizes="74px" width="74" height="86" alt="Holowatts twin-bolt logo">
   <div class="brand">HoloPress</div>
   <h1>Lossless media compression, <span class="irid">pushing towards the limit.</span></h1>
   <p class="sub">One image. Every pixel kept. See exactly how small HoloPress makes it — measured live, on your device.</p>
   <div class="byline"><span class="dot"></span>By Joshua Garrett Watts / Holowatts</div>
+  <p style="margin-top:16px"><a href="https://joshuagwatts.github.io/holopress/" style="display:inline-flex;align-items:center;min-height:48px;padding:12px 24px;border-radius:999px;background:var(--irid);background-size:220% 100%;color:#04060f;font-weight:850;text-decoration:none">See the main HoloPress progress page →</a></p>
 </header>
 
 <main id="tester">
@@ -207,6 +208,17 @@
   </section>
   </div>
 
+  <section class="card native" aria-labelledby="status-h" style="margin-top:22px">
+    <h2 id="status-h">Where HoloPress stands <span class="irid">(Dec 30)</span></h2>
+    <p><b>Images are at 98% of the public best.</b> The goal is the frontier — and a new standard. We're not there yet, and this page won't pretend otherwise.</p>
+    <p><b>The newest research steals are candidates, not mainline.</b> Merge + JPEG XL-borrow candidates are hash-exact in testing — cathedral set 424,949 bytes vs 428,429 mainline, transparent images −0.71%, grain video −19.1% vs FFV1 — but Joshua's call is <b>get better first, then install/push</b>. They are not in the codec below yet.</p>
+    <p><b>What this browser test runs:</b> mainline <code>holopress6</code>, compiled to WebAssembly. Real codec, real numbers, hash-checked — just not the candidate build.</p>
+    <div class="dlrow">
+      <a class="primary" href="https://joshuagwatts.github.io/holopress/">Main progress page — goals, bars, measured numbers →</a>
+      <a href="HoloPress.zip?v=8" download>⬇ Download HoloPress.zip</a>
+    </div>
+  </section>
+
   <section class="limits" aria-labelledby="limits-h">
     <h2 id="limits-h">Honest limits</h2>
     <div class="limitgrid">
@@ -244,7 +256,7 @@
     <h3>1 · Download HoloPress — one package, everything inside</h3>
     <p>One zip: prebuilt programs, source, sample image, and a verify script that proves exactness with a hash. Nothing else to install. By Joshua Garrett Watts / Holowatts.</p>
     <div class="dlrow">
-      <a class="primary" href="HoloPress.zip?v=7" download style="font-size:1.15rem;padding:16px 28px">⬇ Download HoloPress.zip</a>
+      <a class="primary" href="HoloPress.zip?v=8" download style="font-size:1.15rem;padding:16px 28px">⬇ Download HoloPress.zip</a>
     </div>
     <p>Unzip, open <code>README-START-HERE.txt</code>, run <code>./verify.sh</code> (Linux/macOS) or double-click <code>verify.bat</code> (Windows). PASS means every pixel survived.</p>
     <p>Honest platform notes: Linux programs are built and hash-tested. Windows .exe files are cross-compiled and not yet run on a real Windows machine. macOS builds from the included source with one command — no installs, zstd is bundled.</p>
@@ -274,12 +286,12 @@ ls -l image.hp</pre>
   </section>
 
   <footer>
-    <img src="logo.png?v=7" alt="" width="34" height="40"><br>
+    <img src="logo.png?v=8" alt="" width="34" height="40"><br>
     HoloPress · Joshua Garrett Watts / Holowatts<br>
     Exact means exact. If we can't beat your file, keep your original.
   </footer>
 </main>
 
-<script src="app.js?v=7"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>

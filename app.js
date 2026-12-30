@@ -29,7 +29,7 @@ $('file').addEventListener('change', ev => { const f = ev.target.files[0]; if (f
 
 function workerCall(kind, buf, w, h){
   return new Promise((resolve, reject) => {
-    if (!worker) worker = new Worker('worker.js?v=7');
+    if (!worker) worker = new Worker('worker.js?v=8');
     const id = ++msgId;
     const onMsg = ev => {
       if (ev.data.id !== id) return;
