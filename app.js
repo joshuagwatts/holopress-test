@@ -14,25 +14,19 @@ const drop = $('drop');
 ['dragleave','drop'].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.remove('over'); }));
 drop.addEventListener('drop', ev => { const f = ev.dataTransfer.files[0]; if (f) handleFile(f); });
 $('file').addEventListener('change', ev => { const f = ev.target.files[0]; if (f) handleFile(f); });
-$('sample').onclick = () => {
-  const c = document.createElement('canvas'); c.width = 640; c.height = 480;
-  const x = c.getContext('2d');
-  const g = x.createLinearGradient(0,0,640,480);
-  g.addColorStop(0,'#04202b'); g.addColorStop(.4,'#1e1b4b'); g.addColorStop(.75,'#3b0764'); g.addColorStop(1,'#052e16');
-  x.fillStyle = g; x.fillRect(0,0,640,480);
-  for (let i=0;i<26;i++){
-    x.beginPath();
-    x.strokeStyle = `hsl(${160+i*9} 90% ${45+i}%)`; x.lineWidth = 2;
-    x.arc(320,240, 12+i*11, i*.35, i*.35+4.2); x.stroke();
-  }
-  x.fillStyle = 'rgba(234,179,8,.9)';
-  x.beginPath(); x.arc(320,240,26,0,7); x.fill();
-  c.toBlob(b => handleFile(new File([b],'sample.png',{type:'image/png'})), 'image/png');
+$('sample').onclick = async () => {
+  setStatus('Loading cathedral art…'); $('panel').classList.add('show');
+  try {
+    const r = await fetch('hero.jpg?v=2');
+    if (!r.ok) throw new Error('sample fetch ' + r.status);
+    const b = await r.blob();
+    handleFile(new File([b], 'cathedral-rose.jpg', { type: 'image/jpeg' }));
+  } catch(e){ setStatus('<span class="fail">Sample failed to load: ' + e.message + '</span>'); }
 };
 
 function workerCall(kind, buf, w, h){
   return new Promise((resolve, reject) => {
-    if (!worker) worker = new Worker('worker.js?v=1');
+    if (!worker) worker = new Worker('worker.js?v=2');
     const id = ++msgId;
     const onMsg = ev => {
       if (ev.data.id !== id) return;
@@ -56,12 +50,13 @@ async function sha256(buf){
 }
 function barRow(label, cls, size, max, extra){
   const w = Math.max(0.4, 100*size/max);
-  return `<div class="bar-row"><div class="bar-head"><span>${label}</span><span class="sz">${fmt(size)}${extra||''}</span></div>
+  const hp = cls === 'b-hp';
+  return `<div class="bar-row${hp?' hp':''}"><div class="bar-head"><span class="name">${label}${hp?'<span class="tag">exact</span>':''}</span><span class="sz">${fmt(size)}${extra?`<small>${extra}</small>`:''}</span></div>
   <div class="bar-track"><div class="bar ${cls}" style="width:${w}%"></div></div></div>`;
 }
 
 async function handleFile(file){
-  hpBlob = null; $('dl').disabled = true; $('results').innerHTML = '';
+  hpBlob = null; $('dl').disabled = true; $('results').innerHTML = ''; $('panel').classList.add('show');
   setStatus('Decoding…');
   let bmp;
   try { bmp = await createImageBitmap(file); }
@@ -120,13 +115,13 @@ async function handleFile(file){
   if (webpOk) sizes.push(webpBlob.size);
   const max = Math.max(...sizes);
   let html = '';
-  html += barRow('Original file', 'b-orig', file.size, max, scale<1 ? ' (full size)' : '');
+  html += barRow('Original file', 'b-orig', file.size, max, scale<1 ? 'full size' : '');
   html += barRow(`Raw RGBA pixels ${w}×${h}`, 'b-raw', raw, max);
-  html += barRow('PNG (canvas)', 'b-png', pngBlob.size, max, ` · ${pct(pngBlob.size,raw)} of raw`);
-  if (webpOk) html += barRow('WebP (canvas q=1.0)', 'b-webp', webpBlob.size, max, ` · ${pct(webpBlob.size,raw)} of raw`);
+  html += barRow('PNG (canvas)', 'b-png', pngBlob.size, max, `${pct(pngBlob.size,raw)} of raw`);
+  if (webpOk) html += barRow('WebP (canvas q=1.0)', 'b-webp', webpBlob.size, max, `${pct(webpBlob.size,raw)} of raw`);
   else html += '<div class="bar-row"><div class="bar-head"><span>WebP</span><span class="sz">not supported by this browser\'s canvas</span></div></div>';
   html += barRow(`HoloPress exact (${fast?'fast':'full'}, WASM)`, 'b-hp', hp.length, max,
-    ` · ${pct(hp.length,raw)} of raw` +
+    `${pct(hp.length,raw)} of raw` +
     (webpOk ? ` · ${pct(hp.length,webpBlob.size)} of WebP` : '') +
     (scale===1 ? ` · ${pct(hp.length,file.size)} of original` : ''));
   html += `<div class="meta">HoloPress encode ${(enc.ms/1000).toFixed(2)}s · WASM memory ${enc.memMB.toFixed(0)} MB</div>`;
@@ -137,6 +132,3 @@ $('dl').onclick = () => {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(hpBlob); a.download = 'image.hp'; a.click();
 };
-</script>
-</body>
-</html>

@@ -2,75 +2,190 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HoloPress — single-image test</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>HoloPress — Lossless media compression, pushing towards the limit.</title>
 <style>
-  *{box-sizing:border-box;margin:0;padding:0}
-  body{background:#000;color:#f2f2f2;font-family:system-ui,-apple-system,sans-serif;padding:20px 16px 48px;max-width:640px;margin:0 auto}
-  .irid{background:linear-gradient(90deg,#14e0c8,#3b82f6,#a855f7,#22c55e,#eab308,#14e0c8);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:slide 8s linear infinite}
-  @keyframes slide{to{background-position:200% 0}}
-  h1{font-size:28px;line-height:1.2;font-weight:800}
-  .sub{color:#aaa;margin:8px 0 20px;font-size:14px;line-height:1.5}
-  .drop{border:2px dashed #333;border-radius:16px;padding:28px 16px;text-align:center;cursor:pointer;transition:border-color .2s}
-  .drop.over{border-color:#14e0c8}
-  .drop b{font-size:17px}
-  .drop span{display:block;color:#888;font-size:13px;margin-top:6px}
-  .row{display:flex;gap:10px;margin:14px 0;flex-wrap:wrap;align-items:center}
-  button{background:#111;color:#f2f2f2;border:1px solid #333;border-radius:999px;padding:10px 18px;font-size:14px;cursor:pointer}
-  button:active{transform:scale(.97)}
-  button.primary{border:none;background:linear-gradient(90deg,#0d9488,#2563eb,#9333ea);font-weight:700}
-  button:disabled{opacity:.4}
-  .seg{display:flex;border:1px solid #333;border-radius:999px;overflow:hidden}
-  .seg button{border:none;border-radius:0;background:transparent}
-  .seg button.on{background:linear-gradient(90deg,#0d9488,#9333ea);font-weight:700}
-  #preview{max-width:100%;border-radius:12px;margin:14px 0;display:none;border:1px solid #222}
-  .meta{color:#aaa;font-size:13px;margin:6px 0 14px;line-height:1.6}
-  .bar-row{margin:12px 0}
-  .bar-head{display:flex;justify-content:space-between;font-size:14px;margin-bottom:5px;gap:8px}
-  .bar-head .sz{font-variant-numeric:tabular-nums;white-space:nowrap}
-  .bar-track{height:14px;background:#161616;border-radius:7px;overflow:hidden}
-  .bar{height:100%;border-radius:7px;min-width:3px;transition:width .5s}
-  .b-orig{background:#555}.b-raw{background:#333}
-  .b-png{background:linear-gradient(90deg,#2563eb,#3b82f6)}
-  .b-webp{background:linear-gradient(90deg,#16a34a,#22c55e)}
-  .b-hp{background:linear-gradient(90deg,#14e0c8,#3b82f6,#a855f7,#eab308)}
-  .note{color:#888;font-size:12.5px;line-height:1.6;margin-top:22px;border-top:1px solid #222;padding-top:14px}
-  .note b{color:#bbb}
-  #status{font-size:14px;margin:14px 0;min-height:20px}
-  .pass{color:#22c55e;font-weight:700}.fail{color:#ef4444;font-weight:700}
-  .warn{color:#eab308}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  :root{
+    --teal:#14e0c8;--blue:#3b82f6;--purple:#a855f7;--green:#22c55e;--yellow:#facc15;
+    --ink:#f4f6ff;--dim:#a7aec4;--glass:rgba(13,16,32,.66);--line:rgba(255,255,255,.14);
+    --irid:linear-gradient(100deg,var(--teal),var(--blue) 30%,var(--purple) 55%,var(--green) 80%,var(--yellow));
+  }
+  html{background:#000}
+  body{background:#000;color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+       line-height:1.5;overflow-x:hidden}
+  /* ---------- hero ---------- */
+  .hero{position:relative;min-height:78svh;display:flex;flex-direction:column;align-items:center;
+        justify-content:flex-end;text-align:center;padding:56px 22px 0;isolation:isolate}
+  .hero::before{content:"";position:absolute;inset:0;z-index:-2;
+    background:url("hero.jpg?v=2") center 38%/cover no-repeat;
+    filter:saturate(1.15)}
+  .hero::after{content:"";position:absolute;inset:0;z-index:-1;
+    background:
+      radial-gradient(90% 55% at 50% 0%,transparent 40%,rgba(0,0,0,.55) 100%),
+      linear-gradient(180deg,rgba(0,0,0,.62) 0%,transparent 26%,transparent 42%,rgba(0,0,0,.72) 78%,#000 100%)}
+  .logo{width:74px;height:auto;filter:drop-shadow(0 0 14px rgba(20,224,200,.55)) drop-shadow(0 2px 10px rgba(0,0,0,.8))}
+  .brand{margin-top:14px;font-size:15px;font-weight:800;letter-spacing:.52em;text-indent:.52em;
+         text-transform:uppercase;text-shadow:0 2px 16px rgba(0,0,0,.9)}
+  h1{margin-top:26px;max-width:11.5em;font-size:clamp(34px,9.2vw,64px);line-height:1.08;
+     font-weight:850;letter-spacing:-.015em;text-wrap:balance;text-shadow:0 3px 26px rgba(0,0,0,.85)}
+  h1 .irid{background:var(--irid);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;
+           color:transparent;animation:slide 9s ease-in-out infinite alternate;
+           filter:drop-shadow(0 2px 14px rgba(0,0,0,.65))}
+  @keyframes slide{to{background-position:100% 0}}
+  .sub{margin-top:18px;max-width:34em;color:#dbe1f5;font-size:16.5px;text-shadow:0 2px 14px rgba(0,0,0,.9)}
+  .byline{margin-top:20px;display:inline-flex;align-items:center;gap:9px;padding:8px 16px;border-radius:999px;
+          background:rgba(0,0,0,.45);border:1px solid var(--line);backdrop-filter:blur(10px);
+          font-size:13px;font-weight:650;letter-spacing:.04em;color:#e8ecff}
+  .byline .dot{width:7px;height:7px;border-radius:50%;background:var(--irid);box-shadow:0 0 10px var(--teal)}
+  /* ---------- layout ---------- */
+  main{max-width:680px;margin:0 auto;padding:0 18px 64px}
+  .card{background:var(--glass);border:1px solid var(--line);border-radius:24px;
+        backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+        box-shadow:0 24px 60px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.08)}
+  /* ---------- drop zone ---------- */
+  .dropwrap{margin-top:-8px;padding:2px;border-radius:26px;background:var(--irid);background-size:220% 100%;
+            animation:slide 9s ease-in-out infinite alternate;
+            box-shadow:0 0 42px rgba(59,130,246,.35),0 24px 60px rgba(0,0,0,.6)}
+  .drop{display:block;border-radius:24px;background:rgba(5,7,18,.88);padding:38px 22px 34px;
+        text-align:center;cursor:pointer;transition:background .2s}
+  .drop.over{background:rgba(10,24,40,.94)}
+  .drop svg{width:46px;height:46px;margin-bottom:14px}
+  .drop b{display:block;font-size:21px;font-weight:800;letter-spacing:-.01em}
+  .drop span{display:block;color:var(--dim);font-size:14px;margin-top:8px}
+  .drop .privacy{margin-top:16px;display:inline-block;font-size:12.5px;font-weight:700;letter-spacing:.06em;
+                 text-transform:uppercase;color:var(--teal)}
+  /* ---------- controls ---------- */
+  .row{display:flex;gap:10px;margin:18px 0 0;flex-wrap:wrap;align-items:center;justify-content:center}
+  button{font:inherit;background:rgba(255,255,255,.06);color:var(--ink);border:1px solid var(--line);
+         border-radius:999px;padding:12px 20px;font-size:15px;font-weight:650;cursor:pointer;
+         backdrop-filter:blur(10px);transition:transform .12s,border-color .2s,background .2s}
+  button:hover{border-color:rgba(255,255,255,.35)}
+  button:active{transform:scale(.96)}
+  button:disabled{opacity:.35;cursor:default}
+  button.primary{border:none;background:var(--irid);background-size:220% 100%;color:#04060f;font-weight:850;
+                 box-shadow:0 8px 30px rgba(168,85,247,.4)}
+  .seg{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:rgba(0,0,0,.4)}
+  .seg button{border:none;border-radius:0;background:transparent;padding:12px 22px;color:var(--dim)}
+  .seg button.on{background:var(--irid);background-size:220% 100%;color:#04060f;font-weight:850}
+  /* ---------- results ---------- */
+  #panel{margin-top:22px;padding:24px 22px 8px;display:none}
+  #panel.show{display:block}
+  #preview{width:100%;max-height:340px;object-fit:contain;border-radius:16px;display:none;
+           background:#05070f;border:1px solid var(--line)}
+  .meta{color:var(--dim);font-size:13.5px;margin:14px 2px 4px;line-height:1.65;overflow-wrap:anywhere}
+  #status{font-size:15px;margin:12px 2px 6px;min-height:22px;line-height:1.55}
+  .pass{color:var(--green);font-weight:800}.fail{color:#f87171;font-weight:800}.warn{color:var(--yellow)}
+  .bar-row{margin:20px 0}
+  .bar-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:8px}
+  .bar-head .name{font-size:15px;font-weight:700}
+  .bar-head .sz{font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap;color:#dbe1f5;text-align:right}
+  .bar-head .sz small{display:block;color:var(--dim);font-size:12px;margin-top:1px}
+  .bar-track{height:16px;background:rgba(255,255,255,.07);border-radius:999px;overflow:hidden;
+             box-shadow:inset 0 1px 3px rgba(0,0,0,.6)}
+  .bar{height:100%;border-radius:999px;min-width:4px;transition:width .7s cubic-bezier(.22,1,.36,1)}
+  .b-orig{background:linear-gradient(90deg,#4b5268,#7c849e)}
+  .b-raw{background:linear-gradient(90deg,#232842,#3a4066)}
+  .b-png{background:linear-gradient(90deg,#1d4ed8,var(--blue));box-shadow:0 0 14px rgba(59,130,246,.5)}
+  .b-webp{background:linear-gradient(90deg,#15803d,var(--green));box-shadow:0 0 14px rgba(34,197,94,.5)}
+  .b-hp{background:var(--irid);background-size:220% 100%;animation:slide 5s ease-in-out infinite alternate;
+        box-shadow:0 0 22px rgba(20,224,200,.65),0 0 34px rgba(168,85,247,.45)}
+  .bar-row.hp .name{font-size:16.5px}
+  .bar-row.hp .name .tag{margin-left:8px;font-size:11px;font-weight:850;letter-spacing:.09em;text-transform:uppercase;
+    padding:3px 9px;border-radius:999px;color:#04060f;background:var(--irid);background-size:220% 100%;vertical-align:2px}
+  #dlrow{margin:6px 0 20px}
+  /* ---------- honest limits ---------- */
+  .limits{margin-top:44px}
+  .limits h2{font-size:13px;font-weight:850;letter-spacing:.34em;text-transform:uppercase;color:var(--dim);
+             text-align:center;margin-bottom:18px}
+  .limitgrid{display:grid;grid-template-columns:1fr;gap:12px}
+  @media(min-width:560px){.limitgrid{grid-template-columns:1fr 1fr 1fr}}
+  .limit{padding:20px 18px;border-radius:20px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+  .limit svg{width:24px;height:24px;margin-bottom:11px}
+  .limit b{display:block;font-size:15px;margin-bottom:6px}
+  .limit p{color:var(--dim);font-size:13.5px;line-height:1.6}
+  .runs{margin-top:26px;text-align:center;color:var(--dim);font-size:14px;line-height:1.7;padding:0 8px}
+  .runs b{color:#e8ecff}
+  footer{margin-top:52px;text-align:center;color:#6b7290;font-size:13px;line-height:1.8}
+  footer img{width:34px;height:auto;opacity:.9;filter:drop-shadow(0 0 8px rgba(20,224,200,.4))}
+  @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<h1>HoloPress<br><span class="irid">Lossless media compression, pushing towards the limit.</span></h1>
-<p class="sub">Single-image test. Drop one image — everything runs in your browser, nothing uploads. By Joshua Garrett Watts / Holowatts.</p>
 
-<label class="drop" id="drop">
-  <b>Tap to pick an image</b>
-  <span>or drop one here · PNG / JPG / WebP / anything your browser opens</span>
-  <input type="file" id="file" accept="image/*" hidden>
-</label>
+<header class="hero">
+  <img class="logo" src="logo.png?v=2" alt="Holowatts twin-bolt logo">
+  <div class="brand">HoloPress</div>
+  <h1>Lossless media compression, <span class="irid">pushing towards the limit.</span></h1>
+  <p class="sub">One image. Every pixel kept. See exactly how small HoloPress makes it — measured live, on your device.</p>
+  <div class="byline"><span class="dot"></span>By Joshua Garrett Watts / Holowatts</div>
+</header>
 
-<div class="row">
-  <button id="sample">Use a sample image</button>
-  <div class="seg" role="group" aria-label="HoloPress mode">
-    <button id="modeFast" class="on">Fast</button>
-    <button id="modeFull">Full</button>
+<main>
+  <div class="dropwrap">
+    <label class="drop" id="drop">
+      <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <defs><linearGradient id="dg" x1="0" y1="0" x2="48" y2="48">
+          <stop offset="0" stop-color="#14e0c8"/><stop offset=".5" stop-color="#a855f7"/><stop offset="1" stop-color="#facc15"/>
+        </linearGradient></defs>
+        <rect x="5" y="5" width="38" height="38" rx="10" stroke="url(#dg)" stroke-width="2.5"/>
+        <circle cx="17" cy="17" r="3.5" fill="url(#dg)"/>
+        <path d="M7 38 L19 25 L27 33 L33 27 L41 36" stroke="url(#dg)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+      </svg>
+      <b>Tap to pick an image</b>
+      <span>or drop one here · PNG / JPG / WebP / anything your browser opens</span>
+      <span class="privacy">Runs on your device · nothing uploads</span>
+      <input type="file" id="file" accept="image/*" hidden>
+    </label>
   </div>
-  <button id="cancel" disabled>Cancel</button>
-</div>
 
-<img id="preview" alt="preview">
-<div class="meta" id="meta"></div>
-<div id="status"></div>
-<div id="results"></div>
-<div class="row"><button id="dl" class="primary" disabled>Download .hp file</button></div>
+  <div class="row">
+    <button id="sample">Try the cathedral art</button>
+    <div class="seg" role="group" aria-label="HoloPress mode">
+      <button id="modeFast" class="on">Fast</button>
+      <button id="modeFull">Full</button>
+    </div>
+    <button id="cancel" disabled>Cancel</button>
+  </div>
 
-<div class="note">
-  <b>What actually runs here:</b> the real HoloPress image codec (holopress6.c) compiled to WebAssembly, encoding the exact RGBA pixels your browser decoded. After encoding, the page decodes the .hp back and hash-checks it against those pixels.<br><br>
-  <b>Honest limits:</b> test-page cap is 1024px on the long edge — bigger images are downscaled for the test and labeled, so compare PNG/WebP/HoloPress against each other, not against your full-size original. Canvas decode already alters RGB hiding under full transparency, so exactness here means exact vs the browser-decoded pixels. Browser build uses zstd level 13 instead of native 19 to fit phone memory; the .hp format is identical and decodes anywhere. Fast mode is the codec's HP_FAST path; Full tries harder and can take a while. WebP is your browser's canvas encoder at quality 1.0 (lossless in Chrome; not guaranteed everywhere).
-</div>
+  <section class="card" id="panel">
+    <img id="preview" alt="preview">
+    <div class="meta" id="meta"></div>
+    <div id="status"></div>
+    <div id="results"></div>
+    <div class="row" id="dlrow"><button id="dl" class="primary" disabled>Download .hp file</button></div>
+  </section>
 
-<script src="app.js?v=1"></script>
+  <section class="limits">
+    <h2>Honest limits</h2>
+    <div class="limitgrid">
+      <div class="limit">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" stroke="#14e0c8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <b>1024px test cap</b>
+        <p>Bigger images are downscaled for this test and labeled — so compare PNG, WebP and HoloPress against each other on the same pixels.</p>
+      </div>
+      <div class="limit">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3" stroke="#a855f7" stroke-width="2"/><path d="M3 9h18" stroke="#a855f7" stroke-width="2"/></svg>
+        <b>Browser-decoded pixels</b>
+        <p>Your browser alters invisible RGB under full transparency before we see it. Exact here means exact vs the pixels it handed us — hash-checked.</p>
+      </div>
+      <div class="limit">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13 2 L5 13h5l-1 9 8-11h-5l1-9z" stroke="#facc15" stroke-width="2" stroke-linejoin="round"/></svg>
+        <b>Phone-friendly build</b>
+        <p>The browser codec uses zstd level 13 instead of native 19 to fit phone memory. The .hp format is identical and decodes anywhere.</p>
+      </div>
+    </div>
+    <p class="runs"><b>What actually runs here:</b> the real HoloPress image codec, compiled to WebAssembly, encoding in your browser. After encoding, the page decodes the .hp back and hash-checks every pixel. WebP is your browser's canvas encoder at quality 1.0 — lossless in Chrome, not guaranteed everywhere.</p>
+  </section>
+
+  <footer>
+    <img src="logo.png?v=2" alt=""><br>
+    HoloPress · Joshua Garrett Watts / Holowatts<br>
+    Exact means exact. If we can't beat your file, keep your original.
+  </footer>
+</main>
+
+<script src="app.js?v=2"></script>
 </body>
 </html>
