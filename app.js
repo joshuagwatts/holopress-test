@@ -29,7 +29,7 @@ $('file').addEventListener('change', ev => { const f = ev.target.files[0]; if (f
 $('sample').onclick = async () => {
   setStatus('Loading cathedral art…'); $('panel').classList.add('show');
   try {
-    const r = await fetch('sample.jpg?v=5');
+    const r = await fetch('sample.jpg?v=6');
     if (!r.ok) throw new Error('sample fetch ' + r.status);
     const b = await r.blob();
     handleFile(new File([b], 'cathedral-rose.jpg', { type: 'image/jpeg' }));
@@ -38,7 +38,7 @@ $('sample').onclick = async () => {
 
 function workerCall(kind, buf, w, h){
   return new Promise((resolve, reject) => {
-    if (!worker) worker = new Worker('worker.js?v=5');
+    if (!worker) worker = new Worker('worker.js?v=6');
     const id = ++msgId;
     const onMsg = ev => {
       if (ev.data.id !== id) return;
