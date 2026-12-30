@@ -151,8 +151,8 @@
 
 <a class="skip" href="#tester">Skip to the tester</a>
 <header class="hero">
-  <img class="heroimg" src="hero-960.jpg?v=6" srcset="hero-960.jpg?v=6 960w, hero-1920.jpg?v=6 1920w" sizes="100vw" alt="" fetchpriority="high">
-  <img class="logo" src="logo.png?v=6" srcset="logo-148.png?v=6 148w, logo.png?v=6 296w" sizes="74px" width="74" height="86" alt="Holowatts twin-bolt logo">
+  <img class="heroimg" src="hero-960.jpg?v=7" srcset="hero-960.jpg?v=7 960w, hero-1920.jpg?v=7 1920w" sizes="100vw" alt="" fetchpriority="high">
+  <img class="logo" src="logo.png?v=7" srcset="logo-148.png?v=7 148w, logo.png?v=7 296w" sizes="74px" width="74" height="86" alt="Holowatts twin-bolt logo">
   <div class="brand">HoloPress</div>
   <h1>Lossless media compression, <span class="irid">pushing towards the limit.</span></h1>
   <p class="sub">One image. Every pixel kept. See exactly how small HoloPress makes it — measured live, on your device.</p>
@@ -180,7 +180,6 @@
   </div>
 
   <div class="row">
-    <button id="sample">Try the cathedral art</button>
     <div class="seg" role="group" aria-label="HoloPress mode">
       <button id="modeFast" class="on" aria-pressed="true">Fast</button>
       <button id="modeFull" aria-pressed="false">Full</button>
@@ -224,7 +223,7 @@
       <div class="limit">
         <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13 2 L5 13h5l-1 9 8-11h-5l1-9z" stroke="#facc15" stroke-width="2" stroke-linejoin="round"/></svg>
         <b>Flexible build</b>
-        <p>One page for phone and desktop. The browser codec uses zstd level 13 instead of native 19 for memory; the .hp format is identical and decodes anywhere. The sample art is 960×540 so it runs fast — your own image tests at the size you pick.</p>
+        <p>One page for phone and desktop. The browser codec uses zstd level 13 instead of native 19 for memory; the .hp format is identical and decodes anywhere. Your image tests at the size you pick.</p>
       </div>
     </div>
     <p class="runs"><b>What actually runs here:</b> the real HoloPress image codec, compiled to WebAssembly, encoding in your browser. After encoding, the page decodes the .hp back and hash-checks every pixel. WebP is your browser's canvas encoder at quality 1.0 — lossless in Chrome, not guaranteed everywhere.</p>
@@ -242,18 +241,19 @@
     </ul>
     <p>So a result here is <b>exact vs the pixels your browser handed us</b> — hash-checked, but not vs your original file. The proper test runs the native codec on your original pixels, on your computer, and proves it with a hash.</p>
 
-    <h3>1 · Get the codec</h3>
-    <p>One C file, no build system. By Joshua Garrett Watts / Holowatts.</p>
+    <h3>1 · Download HoloPress — one package, everything inside</h3>
+    <p>One zip: prebuilt programs, source, sample image, and a verify script that proves exactness with a hash. Nothing else to install. By Joshua Garrett Watts / Holowatts.</p>
     <div class="dlrow">
-      <a class="primary" href="https://joshuagwatts.github.io/holopress/src/holopress6.c" download>Download holopress6.c (image)</a>
-      <a href="https://joshuagwatts.github.io/holopress/src/holopress9.c" download>holopress9.c (video)</a>
-      <a href="https://joshuagwatts.github.io/holopress/REPORT.md">Full measured report</a>
-      <a href="https://joshuagwatts.github.io/holopress/BENCH.md">Bench environment</a>
+      <a class="primary" href="HoloPress.zip?v=7" download style="font-size:1.15rem;padding:16px 28px">⬇ Download HoloPress.zip</a>
     </div>
+    <p>Unzip, open <code>README-START-HERE.txt</code>, run <code>./verify.sh</code> (Linux/macOS) or double-click <code>verify.bat</code> (Windows). PASS means every pixel survived.</p>
+    <p>Honest platform notes: Linux programs are built and hash-tested. Windows .exe files are cross-compiled and not yet run on a real Windows machine. macOS builds from the included source with one command — no installs, zstd is bundled.</p>
+    <p>Secondary: <a href="https://joshuagwatts.github.io/holopress/src/holopress6.c">image source</a> · <a href="https://joshuagwatts.github.io/holopress/src/holopress9.c">video source</a> · <a href="https://joshuagwatts.github.io/holopress/REPORT.md">full measured report</a> · <a href="https://joshuagwatts.github.io/holopress/BENCH.md">bench environment</a></p>
 
-    <h3>2 · Build it</h3>
-    <pre>cc -O3 -o holopress6 holopress6.c -lm -l:libzstd.so.1</pre>
-    <p>Linux, with zstd installed. macOS: <code>brew install zstd</code>, then swap the last flag for <code>-lzstd</code>. Windows: no native .exe yet — use WSL, or MSYS2/MinGW with zstd; the same source builds there.</p>
+    <h3>2 · Build it (only if you want to)</h3>
+    <pre>./build.sh        # Linux / macOS
+build.bat         # Windows (MinGW) or WSL + ./build.sh</pre>
+    <p>One command, no downloads: the zstd library source is bundled in the package.</p>
 
     <h3>3 · Encode your original pixels, decode, hash-check</h3>
     <p>The codec takes raw RGBA pixels (that's the honest core: pixels in, pixels out — container and metadata handling is still being built). Pull them from your file without touching a value, using ffmpeg:</p>
@@ -262,24 +262,24 @@ ffmpeg -i input.png -f rawvideo -pix_fmt rgba pixels.rgba
 ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0 input.png
 
 # encode (replace W H with your image's width and height)
-./holopress6 e W H &lt; pixels.rgba &gt; image.hp
+./bin/linux-x86_64/holopress6 e W H &lt; pixels.rgba &gt; image.hp
 
 # decode it back
-./holopress6 d &lt; image.hp &gt; back.rgba
+./bin/linux-x86_64/holopress6 d &lt; image.hp &gt; back.rgba
 
 # prove it: these two hashes must match exactly
 sha256sum pixels.rgba back.rgba
 ls -l image.hp</pre>
-    <p>Hashes match = every pixel back, including invisible RGB under transparency. That's the test this browser page can't run. Want it faster while exploring? <code>HP_FAST=1 ./holopress6 e W H &lt; pixels.rgba &gt; image.hp</code> trades a little size for a lot of speed. And if the .hp isn't smaller than the file you started with — keep your original. That's the rule.</p>
+    <p>Hashes match = every pixel back, including invisible RGB under transparency. That's the test this browser page can't run. Want it faster while exploring? <code>HP_FAST=1 ./bin/linux-x86_64/holopress6 e W H &lt; pixels.rgba &gt; image.hp</code> trades a little size for a lot of speed. And if the .hp isn't smaller than the file you started with — keep your original. That's the rule.</p>
   </section>
 
   <footer>
-    <img src="logo.png?v=6" alt="" width="34" height="40"><br>
+    <img src="logo.png?v=7" alt="" width="34" height="40"><br>
     HoloPress · Joshua Garrett Watts / Holowatts<br>
     Exact means exact. If we can't beat your file, keep your original.
   </footer>
 </main>
 
-<script src="app.js?v=6"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>

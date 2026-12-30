@@ -26,19 +26,10 @@ const drop = $('drop');
 ['dragleave','drop'].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.remove('over'); }));
 drop.addEventListener('drop', ev => { const f = ev.dataTransfer.files[0]; if (f) handleFile(f); });
 $('file').addEventListener('change', ev => { const f = ev.target.files[0]; if (f) handleFile(f); });
-$('sample').onclick = async () => {
-  setStatus('Loading cathedral art…'); $('panel').classList.add('show');
-  try {
-    const r = await fetch('sample.jpg?v=6');
-    if (!r.ok) throw new Error('sample fetch ' + r.status);
-    const b = await r.blob();
-    handleFile(new File([b], 'cathedral-rose.jpg', { type: 'image/jpeg' }));
-  } catch(e){ setStatus('<span class="fail">Sample failed to load: ' + e.message + '</span>'); }
-};
 
 function workerCall(kind, buf, w, h){
   return new Promise((resolve, reject) => {
-    if (!worker) worker = new Worker('worker.js?v=6');
+    if (!worker) worker = new Worker('worker.js?v=7');
     const id = ++msgId;
     const onMsg = ev => {
       if (ev.data.id !== id) return;
