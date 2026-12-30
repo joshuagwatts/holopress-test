@@ -1,13 +1,25 @@
 const $ = id => document.getElementById(id);
-const CAP = 1024;
+function autoCap(){
+  const mem = navigator.deviceMemory || 0, cores = navigator.hardwareConcurrency || 0;
+  if ((mem && mem <= 2) || (cores && cores <= 2)) return 1024;
+  const phone = matchMedia('(pointer:coarse)').matches && Math.min(screen.width, screen.height) < 768;
+  return phone ? 2048 : 4096;
+}
+function getCap(){ const v = $('cap').value; return v === 'auto' ? autoCap() : parseInt(v, 10); }
+function capNote(){
+  const v = $('cap').value, cap = getCap();
+  $('capnote').textContent = (v === 'auto' ? `Auto cap for this device: ${cap}px long edge. ` : cap ? `Cap: ${cap}px long edge. ` : 'No cap — full size. ')
+    + (cap === 0 || cap >= 4096 ? 'Large images can take minutes and lots of memory in-browser.' : 'Bigger caps test more pixels but take longer.');
+}
+$('cap').addEventListener('change', capNote);
 let fast = true, worker = null, msgId = 0, hpBlob = null, timer = null;
 
 function fmt(n){ return n.toLocaleString('en-US') + ' B'; }
 function pct(part, whole){ return whole ? (100*part/whole).toFixed(1) + '%' : '—'; }
 function setStatus(html){ $('status').innerHTML = html; }
 
-$('modeFast').onclick = () => { fast = true; $('modeFast').classList.add('on'); $('modeFull').classList.remove('on'); };
-$('modeFull').onclick = () => { fast = false; $('modeFull').classList.add('on'); $('modeFast').classList.remove('on'); };
+$('modeFast').onclick = () => { fast = true; $('modeFast').classList.add('on'); $('modeFull').classList.remove('on'); $('modeFast').setAttribute('aria-pressed','true'); $('modeFull').setAttribute('aria-pressed','false'); };
+$('modeFull').onclick = () => { fast = false; $('modeFull').classList.add('on'); $('modeFast').classList.remove('on'); $('modeFull').setAttribute('aria-pressed','true'); $('modeFast').setAttribute('aria-pressed','false'); };
 
 const drop = $('drop');
 ['dragover','dragenter'].forEach(e => drop.addEventListener(e, ev => { ev.preventDefault(); drop.classList.add('over'); }));
@@ -17,7 +29,7 @@ $('file').addEventListener('change', ev => { const f = ev.target.files[0]; if (f
 $('sample').onclick = async () => {
   setStatus('Loading cathedral art…'); $('panel').classList.add('show');
   try {
-    const r = await fetch('hero.jpg?v=2');
+    const r = await fetch('sample.jpg?v=3');
     if (!r.ok) throw new Error('sample fetch ' + r.status);
     const b = await r.blob();
     handleFile(new File([b], 'cathedral-rose.jpg', { type: 'image/jpeg' }));
@@ -26,7 +38,7 @@ $('sample').onclick = async () => {
 
 function workerCall(kind, buf, w, h){
   return new Promise((resolve, reject) => {
-    if (!worker) worker = new Worker('worker.js?v=2');
+    if (!worker) worker = new Worker('worker.js?v=3');
     const id = ++msgId;
     const onMsg = ev => {
       if (ev.data.id !== id) return;
@@ -62,14 +74,14 @@ async function handleFile(file){
   try { bmp = await createImageBitmap(file); }
   catch(e){ setStatus('<span class="fail">Browser could not decode that file.</span>'); return; }
   const ow = bmp.width, oh = bmp.height;
-  const scale = Math.min(1, CAP / Math.max(ow, oh));
+  const CAP = getCap(); const scale = CAP ? Math.min(1, CAP / Math.max(ow, oh)) : 1;
   const w = Math.max(1, Math.round(ow*scale)), h = Math.max(1, Math.round(oh*scale));
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   const ctx = c.getContext('2d', { willReadFrequently: true });
   ctx.drawImage(bmp, 0, 0, w, h);
   const rgba = ctx.getImageData(0,0,w,h).data;
   const preview = $('preview');
-  preview.src = URL.createObjectURL(file); preview.style.display = 'block';
+  preview.src = URL.createObjectURL(file); preview.alt = 'Preview of ' + file.name; preview.style.display = 'block'; const ph = $('placeholder'); if (ph) ph.style.display = 'none';
   $('meta').innerHTML =
     `${file.name} · ${ow}×${oh} · original file ${fmt(file.size)}` +
     (scale < 1 ? `<br><span class="warn">Downscaled to ${w}×${h} for this test (cap ${CAP}px). PNG/WebP/HoloPress below are all measured on the ${w}×${h} pixels.</span>`
@@ -132,3 +144,5 @@ $('dl').onclick = () => {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(hpBlob); a.download = 'image.hp'; a.click();
 };
+
+capNote();
